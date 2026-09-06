@@ -8,8 +8,15 @@ FastAPI service that receives Clerk webhooks and syncs create/update events into
 - `user.updated`
 - `organization.created`
 - `organization.updated`
+- `organizationMembership.created`
+- `organizationMembership.updated`
+- `organizationMembership.deleted`
 
-User events are upserted into the `users` collection. Organization events are upserted into the `organizations` collection. Delete events are intentionally ignored for now.
+User events are upserted into the `users` collection. Organization events are upserted into the `organizations` collection. User and organization delete events are intentionally ignored for now.
+
+Organization membership create/update events are upserted into the
+`userOrganizationMemberships` collection. Membership delete events remove the
+matching document using the membership's Clerk ID.
 
 Clerk sends webhooks as HTTP `POST` requests with a payload containing `data`, `object`, `type`, `timestamp`, and `instance_id`. This service currently accepts the JSON payload directly and does not verify the Svix signature.
 

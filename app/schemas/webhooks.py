@@ -8,6 +8,9 @@ SupportedClerkEventType = Literal[
     "user.updated",
     "organization.created",
     "organization.updated",
+    "organizationMembership.created",
+    "organizationMembership.deleted",
+    "organizationMembership.updated",
 ]
 
 

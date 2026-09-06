@@ -24,6 +24,7 @@ async def connect_to_mongo() -> AsyncIOMotorClient:
 async def create_indexes(database: AsyncIOMotorDatabase) -> None:
     await database.users.create_index("clerk_id", unique=True)
     await database.organizations.create_index("clerk_id", unique=True)
+    await database.userOrganizationMemberships.create_index("clerk_id", unique=True)
 
 
 async def close_mongo_connection(client: AsyncIOMotorClient) -> None:

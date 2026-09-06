@@ -4,7 +4,7 @@ from typing import Any, Literal
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from pymongo import ReturnDocument
 
-CollectionName = Literal["users", "organizations"]
+CollectionName = Literal["users", "organizations", "userOrganizationMemberships"]
 
 
 class ClerkRecordRepository:
@@ -47,3 +47,14 @@ class ClerkRecordRepository:
             return_document=ReturnDocument.AFTER,
         )
         return action, document
+
+    async def delete_record(
+        self,
+        *,
+        collection_name: CollectionName,
+        clerk_id: str,
+    ) -> bool:
+        result = await self.database[collection_name].delete_one(
+            {"clerk_id": clerk_id}
+        )
+        return result.deleted_count > 0

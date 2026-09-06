@@ -10,6 +10,9 @@ EVENT_COLLECTION_MAP: dict[str, CollectionName] = {
     "user.updated": "users",
     "organization.created": "organizations",
     "organization.updated": "organizations",
+    "organizationMembership.created": "userOrganizationMemberships",
+    "organizationMembership.updated": "userOrganizationMemberships",
+    "organizationMembership.deleted": "userOrganizationMemberships",
 }
 
 
@@ -33,6 +36,20 @@ class ClerkWebhookService:
         clerk_id = event.data.get("id")
         if not isinstance(clerk_id, str) or not clerk_id:
             raise ValueError("Webhook event data must include a non-empty Clerk id.")
+
+        if event.type == "organizationMembership.deleted":
+            await self.repository.delete_record(
+                collection_name=collection_name,
+                clerk_id=clerk_id,
+            )
+            return WebhookIngestResponse(
+                received=True,
+                event_type=event.type,
+                action="deleted",
+                collection=collection_name,
+                clerk_id=clerk_id,
+                message=f"{event.type} removed from {collection_name}.",
+            )
 
         action, _ = await self.repository.upsert_record(
             collection_name=collection_name,
